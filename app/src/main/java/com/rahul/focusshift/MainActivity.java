@@ -17,9 +17,13 @@ import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import android.os.Build;
+import java.util.ArrayList;
+import java.util.List;
+
 public class MainActivity extends AppCompatActivity {
     private TextView infoText;
-    private static final int CAMERA_REQUEST_ID = 100;  //can be any number
+    private static final int PERMISSION_REQUEST_ID = 100;  //can be any number
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,26 +41,46 @@ public class MainActivity extends AppCompatActivity {
         checkButton.setOnClickListener(v -> checkPermission());
     }
 
+    private String[] getNeededPermissions() {
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+            return new String[]{
+                    Manifest.permission.CAMERA,
+                    Manifest.permission.WRITE_EXTERNAL_STORAGE};
+        } else {
+            return new String[]{Manifest.permission.CAMERA};
+        }
+    }
+
     private void checkPermission() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                == PackageManager.PERMISSION_GRANTED) {
-            infoText.setText("Camera permission already granted.");
+        List<String> missing = new ArrayList<>();
+        for (String p : getNeededPermissions()) {
+            if (ContextCompat.checkSelfPermission(this, p)
+                    != PackageManager.PERMISSION_GRANTED) {
+                missing.add(p);
+            }
+        }
+        if (missing.isEmpty()) {
+            infoText.setText("All permissions already granted.");
         } else {
             ActivityCompat.requestPermissions(
-                    this, new String[]{Manifest.permission.CAMERA}, CAMERA_REQUEST_ID);
+                    this, missing.toArray(new String[0]), PERMISSION_REQUEST_ID);
         }
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode,
+                                           @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == CAMERA_REQUEST_ID) {
-            if (grantResults.length > 0
-                    && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                infoText.setText("Camera permission granted.");
-            } else {
-                infoText.setText("Camera permission denied. The app cannot work without it.");
+        if (requestCode == PERMISSION_REQUEST_ID) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < permissions.length; i++) {
+                sb.append(permissions[i])
+                        .append(": ")
+                        .append(grantResults[i] == PackageManager.PERMISSION_GRANTED
+                                ? "granted" : "denied")
+                        .append("\n");
             }
+            infoText.setText(sb.toString());
         }
     }
 }
