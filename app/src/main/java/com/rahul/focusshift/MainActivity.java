@@ -45,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
         checkButton.setOnClickListener(v -> checkPermission());
     }
 
+    // Returns the permissions this phone needs: camera always, storage only on Android 9 and below.
     private String[] getNeededPermissions() {
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
             return new String[]{
@@ -55,10 +56,12 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Collects the permissions we don't have yet and asks Android for them in one request.
     private void checkPermission() {
         List<String> missing = new ArrayList<>();
         for (String p : getNeededPermissions()) {
-            if (ContextCompat.checkSelfPermission(this, p)!= PackageManager.PERMISSION_GRANTED) {
+            if (ContextCompat.checkSelfPermission(this, p)
+                    != PackageManager.PERMISSION_GRANTED) {
                 missing.add(p);
             }
         }
@@ -70,6 +73,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Android calls this after the user answers the permission popup; shows granted or denied for each.
     @Override
     public void onRequestPermissionsResult(int requestCode,
                                            @NonNull String[] permissions, @NonNull int[] grantResults) {
@@ -87,6 +91,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // Lists the IDs of all back-facing cameras and shows them on screen.
     private void showCameraInfo() {
         CameraManager manager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
         StringBuilder sb = new StringBuilder();
