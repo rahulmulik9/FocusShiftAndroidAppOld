@@ -92,17 +92,21 @@ public class MainActivity extends AppCompatActivity {
 
     // Lists the IDs of all back-facing cameras and shows them on screen.
     private void showCameraInfo() {
+        // CameraManager is the system service that knows about every camera on the phone
         CameraManager manager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
         StringBuilder sb = new StringBuilder();
         try {
             for (String id : manager.getCameraIdList()) {
+                // Reads the fixed description of this camera without opening it
                 CameraCharacteristics c = manager.getCameraCharacteristics(id);
                 Integer facing = c.get(CameraCharacteristics.LENS_FACING);
+                // Skip front cameras, we only want back ones
                 if (facing != null && facing == CameraCharacteristics.LENS_FACING_BACK) {
                     sb.append("Back camera ID: ").append(id).append("\n");
                 }
             }
         } catch (CameraAccessException e) {
+            // Camera calls can fail, so we show the error instead of crashing
             sb.append("Error: ").append(e.getMessage());
         }
         infoText.setText(sb.length() == 0 ? "No back camera found." : sb.toString());
