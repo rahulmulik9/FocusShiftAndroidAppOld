@@ -58,13 +58,12 @@ public class MainActivity extends AppCompatActivity {
     private void checkPermission() {
         List<String> missing = new ArrayList<>();
         for (String p : getNeededPermissions()) {
-            if (ContextCompat.checkSelfPermission(this, p)
-                    != PackageManager.PERMISSION_GRANTED) {
+            if (ContextCompat.checkSelfPermission(this, p)!= PackageManager.PERMISSION_GRANTED) {
                 missing.add(p);
             }
         }
         if (missing.isEmpty()) {
-            infoText.setText("All permissions already granted.");
+            showCameraInfo();
         } else {
             ActivityCompat.requestPermissions(
                     this, missing.toArray(new String[0]), PERMISSION_REQUEST_ID);
@@ -86,5 +85,22 @@ public class MainActivity extends AppCompatActivity {
             }
             infoText.setText(sb.toString());
         }
+    }
+
+    private void showCameraInfo() {
+        CameraManager manager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+        StringBuilder sb = new StringBuilder();
+        try {
+            for (String id : manager.getCameraIdList()) {
+                CameraCharacteristics c = manager.getCameraCharacteristics(id);
+                Integer facing = c.get(CameraCharacteristics.LENS_FACING);
+                if (facing != null && facing == CameraCharacteristics.LENS_FACING_BACK) {
+                    sb.append("Back camera ID: ").append(id).append("\n");
+                }
+            }
+        } catch (CameraAccessException e) {
+            sb.append("Error: ").append(e.getMessage());
+        }
+        infoText.setText(sb.length() == 0 ? "No back camera found." : sb.toString());
     }
 }
