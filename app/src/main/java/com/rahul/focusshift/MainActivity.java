@@ -75,8 +75,7 @@ public class MainActivity extends AppCompatActivity {
 
     // Android calls this after the user answers the permission popup; shows granted or denied for each.
     @Override
-    public void onRequestPermissionsResult(int requestCode,
-                                           @NonNull String[] permissions, @NonNull int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_REQUEST_ID) {
             StringBuilder sb = new StringBuilder();
