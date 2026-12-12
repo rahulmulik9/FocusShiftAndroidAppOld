@@ -25,9 +25,14 @@ import android.hardware.camera2.CameraAccessException;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
 
+//preview suface
+import android.graphics.SurfaceTexture;
+import android.view.TextureView;
+
 public class MainActivity extends AppCompatActivity {
     private TextView infoText;
     private static final int PERMISSION_REQUEST_ID = 100;  //can be any number
+    private TextureView previewView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,6 +48,9 @@ public class MainActivity extends AppCompatActivity {
         Button checkButton = findViewById(R.id.checkButton);
 
         checkButton.setOnClickListener(v -> checkPermission());
+
+        previewView = findViewById(R.id.previewView);
+        setupPreviewListener();
     }
 
     // Returns the permissions this phone needs: camera always, storage only on Android 9 and below.
@@ -149,5 +157,39 @@ public class MainActivity extends AppCompatActivity {
             case CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_3: return "LEVEL_3";
             default: return "other (" + level + ")";
         }
+    }
+
+    // Registers a listener that Android calls when the preview surface changes state.
+    private void setupPreviewListener() {
+        // Create the listener object first, with the four methods Android may call
+        TextureView.SurfaceTextureListener myListener = new TextureView.SurfaceTextureListener() {
+
+            // Called when the surface is ready; from now on the camera can send pictures here.
+            @Override
+            public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface,
+                                                  int width, int height) {
+                infoText.setText("Preview surface ready: " + width + " x " + height);
+            }
+
+            // Called when the preview area changes size (for example, on rotation).
+            @Override
+            public void onSurfaceTextureSizeChanged(@NonNull SurfaceTexture surface,
+                                                    int width, int height) {
+            }
+
+            // Called when the surface is about to be destroyed; true lets Android release it.
+            @Override
+            public boolean onSurfaceTextureDestroyed(@NonNull SurfaceTexture surface) {
+                return true;
+            }
+
+            // Called every time a new picture frame arrives; we don't need it.
+            @Override
+            public void onSurfaceTextureUpdated(@NonNull SurfaceTexture surface) {
+            }
+        };
+
+        // Then hand the finished object to the preview view
+        previewView.setSurfaceTextureListener(myListener);
     }
 }
