@@ -90,7 +90,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // Lists the IDs of all back-facing cameras and shows them on screen.
+    // Shows the ID and capabilities of every back-facing camera on screen.
     private void showCameraInfo() {
         // CameraManager is the system service that knows about every camera on the phone
         CameraManager manager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
@@ -101,14 +101,53 @@ public class MainActivity extends AppCompatActivity {
                 CameraCharacteristics c = manager.getCameraCharacteristics(id);
                 Integer facing = c.get(CameraCharacteristics.LENS_FACING);
                 // Skip front cameras, we only want back ones
-                if (facing != null && facing == CameraCharacteristics.LENS_FACING_BACK) {
-                    sb.append("Back camera ID: ").append(id).append("\n");
+                if (facing == null || facing != CameraCharacteristics.LENS_FACING_BACK) {
+                    continue;
                 }
+
+                // Closest focus in diopters; 0 means the lens cannot move
+                Float minFocus = c.get(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE);
+                Integer level = c.get(CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL);
+                boolean manualSensor = contains(
+                        c.get(CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES),
+                        CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR);
+                // We must be allowed to switch autofocus off to set the focus ourselves
+                boolean afOff = contains(
+                        c.get(CameraCharacteristics.CONTROL_AF_AVAILABLE_MODES),
+                        CameraCharacteristics.CONTROL_AF_MODE_OFF);
+
+                sb.append("Back camera ID: ").append(id).append("\n");
+                sb.append("Min focus distance (diopters): ").append(minFocus).append("\n");
+                sb.append("Hardware level: ").append(levelName(level)).append("\n");
+                sb.append("MANUAL_SENSOR: ").append(manualSensor).append("\n");
+                sb.append("AF mode OFF available: ").append(afOff).append("\n\n");
             }
         } catch (CameraAccessException e) {
             // Camera calls can fail, so we show the error instead of crashing
             sb.append("Error: ").append(e.getMessage());
         }
         infoText.setText(sb.length() == 0 ? "No back camera found." : sb.toString());
+    }
+
+    // Returns true if the number array contains the given value.
+    private boolean contains(int[] array, int value) {
+        // Some cameras return null when a list is not available
+        if (array == null) return false;
+        for (int item : array) {
+            if (item == value) return true;
+        }
+        return false;
+    }
+
+    // Converts the hardware level number into a readable name.
+    private String levelName(Integer level) {
+        if (level == null) return "unknown";
+        switch (level) {
+            case CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LEGACY: return "LEGACY";
+            case CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_LIMITED: return "LIMITED";
+            case CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_FULL: return "FULL";
+            case CameraCharacteristics.INFO_SUPPORTED_HARDWARE_LEVEL_3: return "LEVEL_3";
+            default: return "other (" + level + ")";
+        }
     }
 }
