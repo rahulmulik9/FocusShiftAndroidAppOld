@@ -33,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
     private TextView infoText;
     private static final int PERMISSION_REQUEST_ID = 100;  //can be any number
     private TextureView previewView;
+    private String cameraId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,6 +52,7 @@ public class MainActivity extends AppCompatActivity {
 
         previewView = findViewById(R.id.previewView);
         setupPreviewListener();
+        cameraId = findBackCameraId();
     }
 
     // Returns the permissions this phone needs: camera always, storage only on Android 9 and below.
@@ -137,6 +139,24 @@ public class MainActivity extends AppCompatActivity {
         infoText.setText(sb.length() == 0 ? "No back camera found." : sb.toString());
     }
 
+    // Returns the ID of the first back-facing camera, or null if there is none.
+    private String findBackCameraId() {
+        CameraManager manager = (CameraManager) getSystemService(Context.CAMERA_SERVICE);
+        try {
+            for (String id : manager.getCameraIdList()) {
+                CameraCharacteristics c = manager.getCameraCharacteristics(id);
+                Integer facing = c.get(CameraCharacteristics.LENS_FACING);
+                // The first back camera is treated as the main camera
+                if (facing != null && facing == CameraCharacteristics.LENS_FACING_BACK) {
+                    return id;
+                }
+            }
+        } catch (CameraAccessException e) {
+            // If the camera service fails, we fall through and return null below
+        }
+        return null;
+    }
+
     // Returns true if the number array contains the given value.
     private boolean contains(int[] array, int value) {
         // Some cameras return null when a list is not available
@@ -168,7 +188,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface,
                                                   int width, int height) {
-                infoText.setText("Preview surface ready: " + width + " x " + height);
+                infoText.setText("Preview surface ready: " + width + " x " + height + "\nCamera ID: " + cameraId);
             }
 
             // Called when the preview area changes size (for example, on rotation).
