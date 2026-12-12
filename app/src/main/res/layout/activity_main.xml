@@ -14,7 +14,7 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="120dp">
 
         <TextView
             android:id="@+id/infoText"
@@ -24,4 +24,10 @@
             android:text="Focus Shift Camera"
             android:textSize="16sp" />
     </ScrollView>
+
+    <TextureView
+        android:id="@+id/previewView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 </LinearLayout>
